@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"lecture.eight.student"},{"l":"lecture.eight.student.config"},{"l":"lecture.eight.student.controller"},{"l":"lecture.eight.student.model"},{"l":"lecture.eight.student.repository"},{"l":"lecture.eight.student.service"},{"l":"lecture.eight.student.util"}];updateSearchResults();
