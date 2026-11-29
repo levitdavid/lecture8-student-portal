@@ -13,7 +13,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-/** Модульные тесты сервиса пользователей: шифрование пароля при сохранении. */
 class UserServiceImplTest {
 
     private final UserRepository repo = mock(UserRepository.class);

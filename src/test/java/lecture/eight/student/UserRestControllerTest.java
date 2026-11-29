@@ -20,13 +20,6 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Модульные тесты REST-контроллера пользователей {@link UserRestController}.
- * <p>
- * Проверяются эндпоинты выдачи, изменения роли и удаления.
- * Сервис мокируется, JWT-фильтр замокан, фильтры отключены.
- * </p>
- */
 @WebMvcTest(UserRestController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class UserRestControllerTest {

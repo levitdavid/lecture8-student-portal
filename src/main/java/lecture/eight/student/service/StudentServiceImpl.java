@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
-/** Реализация {@link StudentService} поверх {@link StudentRepository}. */
 @Service
 public class StudentServiceImpl implements StudentService {
 

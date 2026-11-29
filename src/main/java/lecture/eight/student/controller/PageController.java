@@ -4,7 +4,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Служебные страницы: корень сайта и «доступ запрещён». */
 @Controller
 public class PageController {
 

@@ -19,15 +19,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Модульные тесты REST-контроллера {@link StudentRestController}.
- * <p>
- * Покрываются CRUD-эндпоинты, корректные HTTP-коды и форматы ответов.
- * Веб-слой поднимается изолированно с помощью {@link WebMvcTest}, сервис мокируется.
- * Безопасность на фильтрах отключена для упрощения (см. {@link AutoConfigureMockMvc#addFilters()}).
- * Для корректной инициализации контекста мокируется {@link JwtAuthenticationFilter}.
- * </p>
- */
 @WebMvcTest(StudentRestController.class)
 @AutoConfigureMockMvc(addFilters = false)
 public class StudentRestControllerTest {

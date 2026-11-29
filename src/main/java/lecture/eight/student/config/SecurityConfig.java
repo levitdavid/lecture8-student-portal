@@ -13,14 +13,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
-/**
- * Конфигурация Spring Security.
- * <ul>
- *     <li>веб-интерфейс: вход через форму, сессия, CSRF-защита;</li>
- *     <li>REST API ({@code /api/**}): JWT в заголовке {@code Authorization}, CSRF не нужен;</li>
- *     <li>{@link EnableMethodSecurity} включает аннотации {@code @PreAuthorize} на контроллерах.</li>
- * </ul>
- */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity

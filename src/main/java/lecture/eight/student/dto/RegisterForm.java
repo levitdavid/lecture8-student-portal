@@ -4,10 +4,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/**
- * Данные формы регистрации. Отдельный DTO вместо сущности {@code User},
- * чтобы через форму нельзя было передать роль (защита от mass assignment).
- */
 public class RegisterForm {
 
     @NotBlank(message = "Введите email")

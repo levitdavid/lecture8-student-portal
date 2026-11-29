@@ -15,13 +15,9 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-/**
- * Единая обработка ошибок: JSON для {@code /api/**}, страница {@code error.html} для веб-интерфейса.
- */
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
-    /** Ошибки безопасности отдаём Spring Security (403 / 401), а не превращаем в 500. */
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurityException(RuntimeException ex) {
         throw ex;
@@ -32,7 +28,6 @@ public class GlobalExceptionHandler {
         return build(request, HttpStatus.NOT_FOUND, "Страница не найдена: " + request.getRequestURI());
     }
 
-    /** Ошибки валидации тела запроса REST API → 400. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Object handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()

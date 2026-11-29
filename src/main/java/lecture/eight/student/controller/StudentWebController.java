@@ -9,11 +9,6 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Веб-интерфейс списка студентов (Thymeleaf).
- * Просмотр доступен всем вошедшим пользователям, изменения — ADMIN и SUPER_ADMIN
- * (правила заданы в {@link lecture.eight.student.config.SecurityConfig}).
- */
 @Controller
 @RequestMapping("/students")
 public class StudentWebController {
@@ -24,7 +19,6 @@ public class StudentWebController {
         this.studentService = studentService;
     }
 
-    /** Список студентов с необязательным поиском {@code ?q=}. */
     @GetMapping
     public String listStudents(@RequestParam(required = false) String q, Model model) {
         model.addAttribute("students", studentService.search(q));
@@ -36,14 +30,12 @@ public class StudentWebController {
         return "students";
     }
 
-    /** Отдельная форма добавления студента. */
     @GetMapping("/add")
     public String showAddForm(Model model) {
         model.addAttribute("student", new Student());
         return "student_form";
     }
 
-    /** Отдельная форма редактирования студента. */
     @GetMapping("/{id}/form")
     public String showEditForm(@PathVariable long id, Model model, RedirectAttributes ra) {
         Student student = studentService.findById(id);
@@ -55,7 +47,6 @@ public class StudentWebController {
         return "student_form";
     }
 
-    /** Режим редактирования прямо в таблице. */
     @GetMapping("/edit/{id}")
     public String editStudent(@PathVariable long id, Model model, RedirectAttributes ra) {
         Student student = studentService.findById(id);
@@ -70,7 +61,6 @@ public class StudentWebController {
         return "students";
     }
 
-    /** Создание и обновление студента (id = 0 — новый). */
     @PostMapping({"/add", "/save"})
     public String saveStudent(@Valid @ModelAttribute("student") Student student,
                               BindingResult bindingResult,
@@ -96,7 +86,6 @@ public class StudentWebController {
         return "redirect:/students";
     }
 
-    /** Удаление студента (только POST — защита от случайных переходов по ссылке и CSRF). */
     @PostMapping("/delete/{id}")
     public String deleteStudent(@PathVariable long id, RedirectAttributes ra) {
         Student student = studentService.findById(id);

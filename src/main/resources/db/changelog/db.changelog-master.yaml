@@ -1,5 +1,3 @@
-# Главный файл миграций Liquibase.
-# Новые изменения схемы добавляются отдельными файлами в changes/ — уже применённые файлы не редактируются.
 databaseChangeLog:
   - include:
       file: changes/001-create-users.yaml

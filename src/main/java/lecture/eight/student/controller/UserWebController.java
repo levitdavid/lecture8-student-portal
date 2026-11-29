@@ -18,7 +18,6 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** Панель управления пользователями (только SUPER_ADMIN). */
 @Controller
 @RequestMapping("/users")
 @PreAuthorize("hasRole('SUPER_ADMIN')")

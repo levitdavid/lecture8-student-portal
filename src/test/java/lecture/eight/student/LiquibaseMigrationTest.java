@@ -9,7 +9,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Проверяем, что схему создал Liquibase, а не Hibernate. */
 @SpringBootTest
 class LiquibaseMigrationTest {
 

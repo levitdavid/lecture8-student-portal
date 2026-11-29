@@ -14,7 +14,6 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
 
-/** Страницы входа и регистрации. */
 @Controller
 public class AuthWebController {
 
@@ -24,7 +23,6 @@ public class AuthWebController {
         this.userService = userService;
     }
 
-    /** Обрезаем пробелы по краям во всех строковых полях форм (пустая строка → null). */
     @InitBinder
     public void initBinder(WebDataBinder binder) {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));

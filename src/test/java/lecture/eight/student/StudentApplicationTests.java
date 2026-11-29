@@ -3,46 +3,6 @@ package lecture.eight.student;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-/**
- * Модульный тест основного приложения {@link StudentApplication}.
- * <p>
- * Данный тест служит для проверки базовой конфигурации контекста Spring Boot
- * и гарантирует, что все бины, конфигурационные классы и зависимости
- * корректно загружаются при запуске приложения.
- * </p>
- *
- * <h2>Назначение:</h2>
- * <ul>
- *     <li>Проверяет успешную инициализацию контекста Spring.</li>
- *     <li>Является базовым "smoke test" (тест на жизнеспособность приложения).</li>
- *     <li>Не требует дополнительных настроек или моков — используется аннотация
- *     {@link SpringBootTest}, автоматически поднимающая контекст приложения.</li>
- * </ul>
- *
- * <h2>Когда выполняется:</h2>
- * <p>
- * Тест запускается при выполнении команды <code>mvn test</code> или <code>gradle test</code>,
- * а также автоматически в средах CI/CD (например, GitHub Actions, Jenkins и др.).
- * </p>
- *
- * <h2>Результат выполнения:</h2>
- * <ul>
- *     <li>Если контекст Spring успешно инициализируется — тест считается успешным.</li>
- *     <li>Если возникает ошибка при создании какого-либо компонента — тест завершится с ошибкой,
- *     указывая на проблему в конфигурации приложения.</li>
- * </ul>
- *
- * <h2>Технологии:</h2>
- * <ul>
- *     <li>JUnit 5 (Jupiter)</li>
- *     <li>Spring Boot Test Framework</li>
- * </ul>
- *
- * @author Автор
- * @version 1.0
- * @see SpringBootTest
- * @see StudentApplication
- */
 @SpringBootTest
 class StudentApplicationTests {
 

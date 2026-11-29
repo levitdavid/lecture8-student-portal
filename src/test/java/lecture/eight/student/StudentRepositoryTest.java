@@ -8,7 +8,6 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-/** Тесты репозитория студентов на H2. */
 @DataJpaTest
 class StudentRepositoryTest {
 

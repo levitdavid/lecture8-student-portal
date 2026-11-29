@@ -17,10 +17,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Интеграционные тесты веб-интерфейса студентов: реальные шаблоны Thymeleaf,
- * реальная цепочка Spring Security и база H2. Каждый тест откатывается (@Transactional).
- */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
@@ -38,8 +34,6 @@ class StudentWebControllerTest {
         s.setSurname(surname);
         return studentRepository.save(s);
     }
-
-    // ---------- Доступ ----------
 
     @Test
     void anonymousUserIsRedirectedToLogin() throws Exception {
@@ -87,8 +81,6 @@ class StudentWebControllerTest {
                 .andExpect(view().name("access-denied"));
     }
 
-    // ---------- Поиск ----------
-
     @Test
     @WithMockUser(username = "user@example.com", roles = "USER")
     void searchFiltersStudents() throws Exception {
@@ -105,8 +97,6 @@ class StudentWebControllerTest {
                 .andExpect(model().attribute("students", hasSize(0)))
                 .andExpect(content().string(containsString("Никого не нашли")));
     }
-
-    // ---------- Добавление ----------
 
     @Test
     @WithMockUser(username = "admin@example.com", roles = "ADMIN")
@@ -172,8 +162,6 @@ class StudentWebControllerTest {
                 .andExpect(view().name("student_form"));
     }
 
-    // ---------- Редактирование ----------
-
     @Test
     @WithMockUser(username = "admin@example.com", roles = "ADMIN")
     void standaloneAddForm() throws Exception {
@@ -221,8 +209,6 @@ class StudentWebControllerTest {
                 .andExpect(redirectedUrl("/students"))
                 .andExpect(flash().attributeExists("errorMessage"));
     }
-
-    // ---------- Удаление ----------
 
     @Test
     @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")

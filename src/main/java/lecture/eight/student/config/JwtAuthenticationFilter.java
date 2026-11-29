@@ -18,11 +18,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
-/**
- * Фильтр JWT-аутентификации: читает заголовок {@code Authorization: Bearer <token>},
- * проверяет токен и кладёт пользователя в {@code SecurityContext}.
- * Для {@code /api/**} недействительный токен даёт 401 с JSON-ошибкой.
- */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 

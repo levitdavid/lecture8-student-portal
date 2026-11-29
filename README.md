@@ -1,25 +1,18 @@
-# Лекция 8 — Student Portal (Spring Boot + Thymeleaf + Spring Security + JWT)
+# lecture8 student portal
 
-Учебное приложение для управления списком студентов и пользователями с ролями
-`USER`, `ADMIN` и `SUPER_ADMIN`. Основа — пример
-[lecture8](https://github.com/AliEbraheem-fun/Modern-Programming-Technologies-Code-Examples/tree/main/lecture8)
-из курса «Современные технологии программирования».
+Spring Boot приложение со списком студентов и пользователями (роли USER, ADMIN, SUPER_ADMIN).
+Основа взята из примера lecture8 курса Modern Programming Technologies.
 
-## Что сделано
+Что добавил:
+- новый интерфейс на Thymeleaf + Bootstrap
+- проверку ролей и CSRF
+- тесты (покрытие около 74%, JaCoCo)
+- миграции Liquibase
 
-| Этап | Что сделано |
-|---|---|
-| Java | Проект собирается на **JDK 25** (`java.version=25` в `pom.xml`) |
-| Фронтенд | Новый интерфейс на Thymeleaf + Bootstrap 5: общий layout и навбар с ролью, вход и регистрация, список студентов с поиском, статистикой, добавлением, редактированием в строке и валидацией, панель управления пользователями, страницы 403/404/500 |
-| Безопасность | Включены `@EnableMethodSecurity` и CSRF для форм, закрыты `/users/**` и `/api/users/**` (только SUPER_ADMIN), удаление через POST, регистрация через DTO (роль нельзя подставить), хеш пароля не отдаётся в API |
-| Тесты | 64 теста (интеграционные MockMvc + модульные), покрытие JaCoCo **≈74–75%**, порог **72%** проверяется при сборке |
-| БД | Схема создаётся миграциями **Liquibase** (`src/main/resources/db/changelog`), Hibernate работает в режиме `validate` |
+Запуск:
 
-## Запуск
-
-```bash
-./mvnw spring-boot:run          # http://localhost:8080
-./mvnw clean verify             # тесты + отчёт о покрытии (target/site/jacoco/index.html)
+```
+./mvnw spring-boot:run
 ```
 
 
@@ -34,11 +27,7 @@ TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H 'Content-Type: applicat
 curl -H "Authorization: Bearer $TOKEN" localhost:8080/api/students
 ```
 
-| Метод и путь | Роли |
-|---|---|
-| `GET /api/students` | USER, ADMIN, SUPER_ADMIN |
-| `GET/POST/PUT/DELETE /api/students/**` | ADMIN, SUPER_ADMIN |
-| `GET /api/users`, `PUT /api/users/{id}/role`, `DELETE /api/users/{id}` | SUPER_ADMIN |
+Тестовые пользователи (пароль `password`): superadmin@example.com, admin@example.com, user@example.com
 
 ## Миграции Liquibase
 
