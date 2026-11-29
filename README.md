@@ -22,11 +22,9 @@
 ./mvnw clean verify             # тесты + отчёт о покрытии (target/site/jacoco/index.html)
 ```
 
-На macOS можно просто дважды кликнуть `run_app.command` или `build_and_test.command`.
 
 Демо-аккаунты (пароль `password`): `superadmin@example.com`, `admin@example.com`, `user@example.com`.
 
-Полезные адреса: Swagger UI — `/swagger-ui/index.html`, консоль H2 — `/h2-console` (JDBC URL `jdbc:h2:mem:testdb`).
 
 ## REST API
 
@@ -50,9 +48,8 @@ curl -H "Authorization: Bearer $TOKEN" localhost:8080/api/students
 | `002-create-students` | таблица `students` |
 | `003-students-search-index` | индекс `idx_students_surname_name` |
 
-Новое изменение схемы — новый файл в `db/changelog/changes/` и строка `include` в `db.changelog-master.yaml`.
 
-## Дальше по плану
+## Дальше 
 
 - логирование (SLF4J/Logback, вместо `System.out`);
 - Docker (`Dockerfile` + `docker-compose` с PostgreSQL).
