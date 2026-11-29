@@ -1,93 +1,68 @@
 package lecture.eight.student.config;
 
-import jakarta.servlet.*;
-import jakarta.servlet.http.*;
+import io.jsonwebtoken.JwtException;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lecture.eight.student.util.JwtUtil;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.*;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.*;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /**
- * Фильтр, перехватывающий все входящие HTTP-запросы и выполняющий
- * аутентификацию на основе JWT-токена.
- * <p>
- * Если в заголовке {@code Authorization} присутствует корректный токен формата
- * {@code Bearer <token>}, фильтр:
- * <ul>
- *     <li>извлекает имя пользователя,</li>
- *     <li>проверяет подлинность токена,</li>
- *     <li>устанавливает объект аутентификации в {@link SecurityContextHolder}.</li>
- * </ul>
- * В противном случае запрос просто передаётся дальше по цепочке фильтров.
- * </p>
+ * Фильтр JWT-аутентификации: читает заголовок {@code Authorization: Bearer <token>},
+ * проверяет токен и кладёт пользователя в {@code SecurityContext}.
+ * Для {@code /api/**} недействительный токен даёт 401 с JSON-ошибкой.
  */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    /** Утилита для генерации и проверки JWT-токенов. */
-    @Autowired
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
+    private final UserDetailsService userDetailsService;
 
-    /** Сервис для загрузки данных пользователя по имени (email). */
-    @Autowired
-    private UserDetailsService userDetailsService;
+    public JwtAuthenticationFilter(JwtUtil jwtUtil, UserDetailsService userDetailsService) {
+        this.jwtUtil = jwtUtil;
+        this.userDetailsService = userDetailsService;
+    }
 
-    /**
-     * Извлекает JWT-токен из заголовка {@code Authorization}, проверяет его валидность
-     * и при успешной проверке устанавливает аутентификацию в контекст безопасности.
-     * <p>
-     * Если токен отсутствует или недействителен, запрос продолжает обработку без прерывания.
-     * Для API-запросов при ошибке возвращается ответ с кодом {@code 401 Unauthorized} в формате JSON.
-     * </p>
-     *
-     * @param request     HTTP-запрос клиента
-     * @param response    HTTP-ответ
-     * @param filterChain цепочка фильтров, обеспечивающая дальнейшую обработку запроса
-     * @throws ServletException при общей ошибке фильтрации
-     * @throws IOException      при ошибке ввода-вывода
-     */
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
-
+                                    FilterChain filterChain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
-        String token = null;
-
-        if (header != null && header.startsWith("Bearer ")) {
-            token = header.substring(7);
+        if (header != null && header.startsWith("Bearer ")
+                && SecurityContextHolder.getContext().getAuthentication() == null) {
+            String token = header.substring(7);
             try {
                 String username = jwtUtil.extractUsername(token);
-
-                if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    UserDetails userDetails = userDetailsService.loadUserByUsername(username);
-                    if (jwtUtil.validateToken(token, userDetails)) {
-                        UsernamePasswordAuthenticationToken authToken =
-                                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
-                        SecurityContextHolder.getContext().setAuthentication(authToken);
-                    }
+                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                if (!jwtUtil.validateToken(token, userDetails)) {
+                    throw new JwtException("Token is not valid");
                 }
-
-            } catch (Exception ex) {
-                // Возврат JSON-ответа при ошибке токена для REST API
+                UsernamePasswordAuthenticationToken auth =
+                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+                auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                SecurityContextHolder.getContext().setAuthentication(auth);
+            } catch (JwtException | IllegalArgumentException | UsernameNotFoundException ex) {
                 if (request.getRequestURI().startsWith("/api/")) {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                    response.setCharacterEncoding(StandardCharsets.UTF_8.name());
                     response.setContentType("application/json");
-                    response.getWriter().write("{\"error\": \"" + ex.getClass().getSimpleName() + ": " + ex.getMessage() + "\"}");
+                    response.getWriter().write("{\"error\": \"Invalid or expired token\"}");
                     return;
-                } else {
-                    throw ex;
                 }
+                // Для веб-страниц просто продолжаем как анонимный пользователь
             }
         }
-
         filterChain.doFilter(request, response);
     }
 }

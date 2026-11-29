@@ -1,102 +1,112 @@
 package lecture.eight.student.controller;
 
+import jakarta.validation.Valid;
 import lecture.eight.student.model.Student;
 import lecture.eight.student.service.StudentService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
- * Веб-контроллер для работы с сущностями студентов.
- * <p>
- * Обеспечивает обработку HTTP-запросов, связанных с добавлением, редактированием,
- * удалением и отображением списка студентов. Использует Thymeleaf-шаблоны
- * для отображения данных в пользовательском интерфейсе.
- * </p>
+ * Веб-интерфейс списка студентов (Thymeleaf).
+ * Просмотр доступен всем вошедшим пользователям, изменения — ADMIN и SUPER_ADMIN
+ * (правила заданы в {@link lecture.eight.student.config.SecurityConfig}).
  */
 @Controller
 @RequestMapping("/students")
 public class StudentWebController {
 
-    /** Сервис для выполнения операций с объектами {@link Student}. */
-    @Autowired
-    private StudentService studentService;
+    private final StudentService studentService;
 
-    /**
-     * Отображает список всех студентов и форму добавления нового студента.
-     *
-     * @param model объект {@link Model} для передачи данных в шаблон
-     * @return имя шаблона страницы со списком студентов
-     */
+    public StudentWebController(StudentService studentService) {
+        this.studentService = studentService;
+    }
+
+    /** Список студентов с необязательным поиском {@code ?q=}. */
     @GetMapping
-    public String listStudents(Model model) {
-        model.addAttribute("students", studentService.findAll());
-        model.addAttribute("student", new Student()); // Необходим для формы добавления
+    public String listStudents(@RequestParam(required = false) String q, Model model) {
+        model.addAttribute("students", studentService.search(q));
+        model.addAttribute("totalCount", studentService.findAll().size());
+        model.addAttribute("q", q);
+        if (!model.containsAttribute("student")) {
+            model.addAttribute("student", new Student());
+        }
         return "students";
     }
 
-    /**
-     * Отображает отдельную форму добавления студента.
-     * <p>Не используется, если форма добавления встроена в основную страницу.</p>
-     *
-     * @param model объект {@link Model} для передачи данных в шаблон
-     * @return имя шаблона формы добавления студента
-     */
+    /** Отдельная форма добавления студента. */
     @GetMapping("/add")
     public String showAddForm(Model model) {
         model.addAttribute("student", new Student());
         return "student_form";
     }
 
-    /**
-     * Обрабатывает отправку формы добавления нового студента.
-     *
-     * @param student объект {@link Student}, связанный с полями формы
-     * @return редирект на страницу со списком студентов
-     */
-    @PostMapping("/add")
-    public String addStudent(@ModelAttribute Student student) {
-        studentService.save(student);
-        return "redirect:/students";
+    /** Отдельная форма редактирования студента. */
+    @GetMapping("/{id}/form")
+    public String showEditForm(@PathVariable long id, Model model, RedirectAttributes ra) {
+        Student student = studentService.findById(id);
+        if (student == null) {
+            ra.addFlashAttribute("errorMessage", "Студент с id " + id + " не найден");
+            return "redirect:/students";
+        }
+        model.addAttribute("student", student);
+        return "student_form";
     }
 
-    /**
-     * Удаляет студента по его идентификатору.
-     *
-     * @param id идентификатор студента, которого нужно удалить
-     * @return редирект на страницу со списком студентов
-     */
-    @GetMapping("/delete/{id}")
-    public String deleteStudent(@PathVariable long id) {
-        studentService.deleteById(id);
-        return "redirect:/students";
-    }
-
-    /**
-     * Переключает интерфейс в режим редактирования выбранного студента.
-     *
-     * @param id идентификатор студента для редактирования
-     * @param model объект {@link Model} для передачи данных в шаблон
-     * @return имя шаблона со списком студентов, где один из них отображается в режиме редактирования
-     */
+    /** Режим редактирования прямо в таблице. */
     @GetMapping("/edit/{id}")
-    public String editStudent(@PathVariable long id, Model model) {
+    public String editStudent(@PathVariable long id, Model model, RedirectAttributes ra) {
+        Student student = studentService.findById(id);
+        if (student == null) {
+            ra.addFlashAttribute("errorMessage", "Студент с id " + id + " не найден");
+            return "redirect:/students";
+        }
         model.addAttribute("students", studentService.findAll());
-        model.addAttribute("student", studentService.findById(id));
+        model.addAttribute("totalCount", studentService.findAll().size());
+        model.addAttribute("student", student);
         model.addAttribute("editingId", id);
         return "students";
     }
 
-    /**
-     * Обрабатывает сохранение изменений студента (создание или обновление).
-     *
-     * @param student объект {@link Student} с обновлёнными данными
-     * @return редирект на страницу со списком студентов
-     */
-    @PostMapping("/save")
-    public String saveStudent(@ModelAttribute Student student) {
-        studentService.save(student);
+    /** Создание и обновление студента (id = 0 — новый). */
+    @PostMapping({"/add", "/save"})
+    public String saveStudent(@Valid @ModelAttribute("student") Student student,
+                              BindingResult bindingResult,
+                              @RequestParam(name = "source", required = false) String source,
+                              Model model,
+                              RedirectAttributes ra) {
+        if (bindingResult.hasErrors()) {
+            if ("form".equals(source)) {
+                return "student_form";
+            }
+            model.addAttribute("students", studentService.findAll());
+            model.addAttribute("totalCount", studentService.findAll().size());
+            if (student.getId() != 0) {
+                model.addAttribute("editingId", student.getId());
+            }
+            return "students";
+        }
+        boolean isNew = student.getId() == 0;
+        Student saved = studentService.save(student);
+        ra.addFlashAttribute("successMessage", isNew
+                ? "Студент " + saved.getName() + " " + saved.getSurname() + " добавлен"
+                : "Изменения сохранены");
+        return "redirect:/students";
+    }
+
+    /** Удаление студента (только POST — защита от случайных переходов по ссылке и CSRF). */
+    @PostMapping("/delete/{id}")
+    public String deleteStudent(@PathVariable long id, RedirectAttributes ra) {
+        Student student = studentService.findById(id);
+        if (student == null) {
+            ra.addFlashAttribute("errorMessage", "Студент с id " + id + " не найден");
+        } else {
+            studentService.deleteById(id);
+            ra.addFlashAttribute("successMessage",
+                    "Студент " + student.getName() + " " + student.getSurname() + " удалён");
+        }
         return "redirect:/students";
     }
 }

@@ -7,6 +7,7 @@ import lecture.eight.student.service.StudentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,7 +36,7 @@ public class StudentRestController {
     @Operation(summary = "Получить всех студентов")
     @ApiResponse(responseCode = "200", description = "Список студентов успешно получен")
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN', 'SUPER_ADMIN')")
     public List<Student> getAllStudents() {
         return studentService.findAll();
     }
@@ -50,7 +51,7 @@ public class StudentRestController {
     @ApiResponse(responseCode = "200", description = "Студент найден")
     @ApiResponse(responseCode = "404", description = "Студент не найден")
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Student> getStudentById(@PathVariable long id) {
         Student student = studentService.findById(id);
         return student != null
@@ -67,8 +68,8 @@ public class StudentRestController {
     @Operation(summary = "Добавить нового студента")
     @ApiResponse(responseCode = "201", description = "Студент успешно создан")
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Student> addStudent(@RequestBody Student student) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    public ResponseEntity<Student> addStudent(@Valid @RequestBody Student student) {
         Student saved = studentService.save(student);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
@@ -84,8 +85,8 @@ public class StudentRestController {
     @ApiResponse(responseCode = "200", description = "Студент успешно обновлён")
     @ApiResponse(responseCode = "404", description = "Студент не найден")
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Student> updateStudent(@PathVariable long id, @RequestBody Student student) {
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
+    public ResponseEntity<Student> updateStudent(@PathVariable long id, @Valid @RequestBody Student student) {
         Student existing = studentService.findById(id);
         if (existing == null) {
             return ResponseEntity.notFound().build();
@@ -104,7 +105,7 @@ public class StudentRestController {
     @ApiResponse(responseCode = "204", description = "Студент успешно удалён")
     @ApiResponse(responseCode = "404", description = "Студент не найден")
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SUPER_ADMIN')")
     public ResponseEntity<Void> deleteStudent(@PathVariable long id) {
         Student existing = studentService.findById(id);
         if (existing == null) {

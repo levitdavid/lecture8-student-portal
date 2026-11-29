@@ -3,15 +3,17 @@ package lecture.eight.student.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lecture.eight.student.model.User;
-import lecture.eight.student.repository.UserRepository;
 import lecture.eight.student.util.JwtUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 /**
  * REST-контроллер для операций аутентификации, таких как вход в систему.
@@ -32,10 +34,6 @@ public class AuthRestController {
     @Autowired
     private JwtUtil jwtUtil;
 
-    /** Сервис для загрузки пользовательских данных при аутентификации. */
-    @Autowired
-    private UserDetailsService userDetailsService;
-
     /**
      * Аутентифицирует пользователя и возвращает JWT-токен.
      *
@@ -47,11 +45,14 @@ public class AuthRestController {
     @ApiResponse(responseCode = "401", description = "Неверные учётные данные")
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody User request) {
-        Authentication authentication = authManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
-
-        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
-        String token = jwtUtil.generateToken(userDetails);
-        return ResponseEntity.ok(token);
+        try {
+            Authentication authentication = authManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
+            UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+            String token = jwtUtil.generateToken(userDetails);
+            return ResponseEntity.ok(token);
+        } catch (AuthenticationException ex) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Неверный email или пароль"));
+        }
     }
 }

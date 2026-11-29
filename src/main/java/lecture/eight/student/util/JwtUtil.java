@@ -67,8 +67,13 @@ public class JwtUtil {
      * @return {@code true}, если токен действителен; {@code false} — если истёк или некорректен
      */
     public boolean validateToken(String token, UserDetails userDetails) {
-        final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        try {
+            final String username = extractUsername(token);
+            return username.equals(userDetails.getUsername()) && !isTokenExpired(token);
+        } catch (JwtException | IllegalArgumentException ex) {
+            // Просроченный, подделанный или повреждённый токен — недействителен
+            return false;
+        }
     }
 
     /**

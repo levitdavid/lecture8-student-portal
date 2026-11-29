@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-students-search-index
+      author: student
+      comment: Индекс для сортировки и поиска студентов по фамилии и имени
+      changes:
+        - createIndex:
+            tableName: students
+            indexName: idx_students_surname_name
+            columns:
+              - column:
+                  name: surname
+              - column:
+                  name: name
+      rollback:
+        - dropIndex:
+            tableName: students
+            indexName: idx_students_surname_name

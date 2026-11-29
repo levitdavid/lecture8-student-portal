@@ -1,5 +1,6 @@
 package lecture.eight.student.service;
 
+import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
 import lecture.eight.student.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,6 +63,8 @@ public class UserServiceImpl implements UserService {
         if (userRepository.existsByEmail(user.getEmail())) {
             return false;
         }
+        // Новый пользователь всегда получает минимальную роль
+        user.setRole(Role.USER);
         // Шифруем сырой пароль перед сохранением
         if (user.getPassword() != null && !user.getPassword().isBlank()) {
             user.setPassword(passwordEncoder.encode(user.getPassword()));

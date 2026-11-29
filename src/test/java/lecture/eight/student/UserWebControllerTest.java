@@ -1,75 +1,123 @@
 package lecture.eight.student;
 
-import lecture.eight.student.config.JwtAuthenticationFilter;
-import lecture.eight.student.controller.UserWebController;
 import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
 import lecture.eight.student.repository.UserRepository;
-import lecture.eight.student.util.JwtUtil;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-
-import static org.hamcrest.Matchers.nullValue;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-/**
- * Модульные тесты MVC-контроллера пользователей {@link UserWebController}.
- *
- * <p><b>Почему требуются моки:</b> В срезе {@link WebMvcTest} поднимаются только компоненты веб-слоя.
- * Все зависимости контроллера (репозитории, утилиты, фильтры безопасности и пр.)
- * необходимо предоставить как бины — в тестах это делается через моки.</p>
- *
- * <p>В данном проекте контроллер зависит от:
- * <ul>
- *   <li>{@link UserRepository} — источник данных;</li>
- *   <li>{@link JwtUtil} — утилита JWT, инжектится как бин;</li>
- *   <li>{@link JwtAuthenticationFilter} — фильтр безопасности (мокаем, чтобы не тянуть security-конфигурацию).</li>
- * </ul>
- * Поэтому эти бины объявлены как {@code @MockitoBean}.</p>
- */
-@WebMvcTest(UserWebController.class)
-@AutoConfigureMockMvc(addFilters = false)
-public class UserWebControllerTest {
+/** Интеграционные тесты панели управления пользователями (/users). */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Transactional
+class UserWebControllerTest {
 
-    /** Инструмент для имитации HTTP-вызовов к MVC-контроллерам. */
     @Autowired
     private MockMvc mvc;
 
-    /** Мок репозитория пользователей, т.к. контроллер получает его через конструктор. */
-    @MockitoBean
+    @Autowired
     private UserRepository userRepository;
 
-    /** Мок утилиты JWT — контроллер инжектит её как бин, в MVC-срезе реального бина нет. */
-    @MockitoBean
-    private JwtUtil jwtUtil;
+    private User user(String email) {
+        return userRepository.findByEmail(email).orElseThrow();
+    }
 
-    /** Мок фильтра JWT, чтобы не поднимать реальную security-инфраструктуру. */
-    @MockitoBean
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
-
-    /**
-     * GET /users — должна отрендериться вьюха "users" и модель содержать атрибуты "users" и "message".
-     */
     @Test
-    void userPageRendersUsersViewWithModel() throws Exception {
-        User u = new User();
-        u.setEmail("a@b.com");
-        u.setRole(Role.USER);
+    @WithMockUser(username = "admin@example.com", roles = "ADMIN")
+    void adminCannotOpenUserControl() throws Exception {
+        mvc.perform(get("/users")).andExpect(redirectedUrl("/access-denied"));
+    }
 
-        when(userRepository.findAll()).thenReturn(List.of(u));
-
-        mvc.perform(get("/users"))
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void superAdminSeesUsers() throws Exception {
+        mvc.perform(get("/users").param("msg", "hello"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("users"))
-                .andExpect(model().attributeExists("users"))
-                .andExpect(model().attribute("message", nullValue()));
+                .andExpect(model().attributeExists("users", "roleCounts", "assignableRoles"))
+                .andExpect(model().attribute("message", "hello"))
+                .andExpect(content().string(containsString("user@example.com")))
+                .andExpect(content().string(containsString("это вы")));
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void changeRole() throws Exception {
+        User u = user("user@example.com");
+        mvc.perform(post("/users/update").with(csrf())
+                        .param("id", String.valueOf(u.getId())).param("role", "ADMIN"))
+                .andExpect(redirectedUrl("/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+        assertThat(user("user@example.com").getRole()).isEqualTo(Role.ADMIN);
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void cannotGrantOrRevokeSuperAdmin() throws Exception {
+        User u = user("user@example.com");
+        mvc.perform(post("/users/update").with(csrf())
+                        .param("id", String.valueOf(u.getId())).param("role", "SUPER_ADMIN"))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertThat(user("user@example.com").getRole()).isEqualTo(Role.USER);
+
+        User sa = user("superadmin@example.com");
+        mvc.perform(post("/users/update").with(csrf())
+                        .param("id", String.valueOf(sa.getId())).param("role", "USER"))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertThat(user("superadmin@example.com").getRole()).isEqualTo(Role.SUPER_ADMIN);
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void updateMissingUser() throws Exception {
+        mvc.perform(post("/users/update").with(csrf()).param("id", "999999").param("role", "ADMIN"))
+                .andExpect(flash().attribute("errorMessage", "Пользователь не найден"));
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void deleteUser() throws Exception {
+        User temp = userRepository.save(new User("temp@example.com", "hash"));
+        mvc.perform(post("/users/delete/{id}", temp.getId()).with(csrf()))
+                .andExpect(redirectedUrl("/users"))
+                .andExpect(flash().attributeExists("successMessage"));
+        assertThat(userRepository.existsByEmail("temp@example.com")).isFalse();
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void cannotDeleteSuperAdminOrSelf() throws Exception {
+        User sa = user("superadmin@example.com");
+        mvc.perform(post("/users/delete/{id}", sa.getId()).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertThat(userRepository.existsById(sa.getId())).isTrue();
+    }
+
+    @Test
+    @WithMockUser(username = "admin@example.com", roles = "SUPER_ADMIN")
+    void cannotDeleteYourself() throws Exception {
+        User self = user("admin@example.com");
+        mvc.perform(post("/users/delete/{id}", self.getId()).with(csrf()))
+                .andExpect(flash().attributeExists("errorMessage"));
+        assertThat(userRepository.existsById(self.getId())).isTrue();
+    }
+
+    @Test
+    @WithMockUser(username = "superadmin@example.com", roles = "SUPER_ADMIN")
+    void deleteMissingUser() throws Exception {
+        mvc.perform(post("/users/delete/{id}", 999_999).with(csrf()))
+                .andExpect(flash().attribute("errorMessage", "Пользователь не найден"));
     }
 }

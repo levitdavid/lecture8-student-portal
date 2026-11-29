@@ -3,98 +3,77 @@ package lecture.eight.student.controller;
 import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
 import lecture.eight.student.repository.UserRepository;
-import lecture.eight.student.util.JwtUtil;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-/**
- * Веб-контроллер для управления пользователями (доступен только пользователям с ролью {@code SUPER_ADMIN}).
- * <p>
- * Обеспечивает отображение списка пользователей, изменение их ролей и удаление записей.
- * Используется в административной панели через Thymeleaf-шаблон {@code users.html}.
- * </p>
- */
+/** Панель управления пользователями (только SUPER_ADMIN). */
 @Controller
 @RequestMapping("/users")
 @PreAuthorize("hasRole('SUPER_ADMIN')")
 public class UserWebController {
 
-    /** Утилита для работы с JWT-токенами (используется для авторизации на клиентской стороне). */
-    @Autowired
-    private JwtUtil jwtUtil;
-
-    /** Репозиторий пользователей, обеспечивающий доступ к данным. */
     private final UserRepository userRepository;
 
-    /**
-     * Конструктор контроллера пользователей.
-     *
-     * @param userRepository репозиторий пользователей
-     */
     public UserWebController(UserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
-    /**
-     * Отображает панель управления пользователями.
-     *
-     * @param model объект {@link Model} для передачи данных в шаблон (список пользователей и сообщения)
-     * @param msg необязательное сообщение (используется для отображения статуса операции)
-     * @return имя Thymeleaf-шаблона страницы пользователей ({@code users})
-     */
     @GetMapping
     public String userPage(Model model, @RequestParam(required = false) String msg) {
-        model.addAttribute("users", userRepository.findAll());
+        List<User> users = userRepository.findAll();
+        Map<Role, Long> counts = Arrays.stream(Role.values())
+                .collect(Collectors.toMap(Function.identity(),
+                        r -> users.stream().filter(u -> u.getRole() == r).count(),
+                        (a, b) -> a, () -> new EnumMap<>(Role.class)));
+        model.addAttribute("users", users);
+        model.addAttribute("roleCounts", counts);
+        model.addAttribute("assignableRoles", List.of(Role.USER, Role.ADMIN));
         model.addAttribute("message", msg);
         return "users";
     }
 
-    /**
-     * Обновляет роль выбранного пользователя.
-     *
-     * @param id идентификатор пользователя
-     * @param role новая роль для назначения пользователю
-     * @param redirectAttributes атрибуты для передачи flash-сообщений между запросами
-     * @return редирект на страницу пользователей с сообщением об успешном обновлении или ошибке
-     */
     @PostMapping("/update")
     public String updateRole(@RequestParam Long id,
                              @RequestParam Role role,
-                             RedirectAttributes redirectAttributes) {
+                             RedirectAttributes ra) {
         Optional<User> optionalUser = userRepository.findById(id);
-        if (optionalUser.isPresent()) {
+        if (optionalUser.isEmpty()) {
+            ra.addFlashAttribute("errorMessage", "Пользователь не найден");
+        } else if (optionalUser.get().getRole() == Role.SUPER_ADMIN || role == Role.SUPER_ADMIN) {
+            ra.addFlashAttribute("errorMessage", "Роль SUPER_ADMIN нельзя назначить или снять через интерфейс");
+        } else {
             User user = optionalUser.get();
             user.setRole(role);
             userRepository.save(user);
-            redirectAttributes.addAttribute("msg", "Роль успешно обновлена.");
-        } else {
-            redirectAttributes.addAttribute("msg", "Пользователь не найден.");
+            ra.addFlashAttribute("successMessage", "Роль " + user.getEmail() + " изменена на " + role);
         }
         return "redirect:/users";
     }
 
-    /**
-     * Удаляет пользователя по его идентификатору.
-     *
-     * @param id идентификатор пользователя для удаления
-     * @param redirectAttributes flash-атрибуты для передачи сообщений об операции
-     * @return текстовое сообщение о результате операции
-     */
-    @DeleteMapping("/delete/{id}")
-    @ResponseBody
-    public String deleteUser(@PathVariable Long id,
-                             RedirectAttributes redirectAttributes) {
-        if (userRepository.existsById(id)) {
-            userRepository.deleteById(id);
-            return "Пользователь удалён.";
+    @PostMapping("/delete/{id}")
+    public String deleteUser(@PathVariable Long id, Authentication authentication, RedirectAttributes ra) {
+        Optional<User> optionalUser = userRepository.findById(id);
+        if (optionalUser.isEmpty()) {
+            ra.addFlashAttribute("errorMessage", "Пользователь не найден");
+        } else if (optionalUser.get().getRole() == Role.SUPER_ADMIN
+                || optionalUser.get().getEmail().equals(authentication.getName())) {
+            ra.addFlashAttribute("errorMessage", "Нельзя удалить SUPER_ADMIN или самого себя");
         } else {
-            return "Пользователь не найден.";
+            userRepository.deleteById(id);
+            ra.addFlashAttribute("successMessage", "Пользователь " + optionalUser.get().getEmail() + " удалён");
         }
+        return "redirect:/users";
     }
 }

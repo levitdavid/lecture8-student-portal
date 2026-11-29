@@ -1,0 +1,74 @@
+/* ===== Student Portal: общие стили ===== */
+:root {
+    --app-primary: #4f46e5;
+    --app-primary-dark: #3730a3;
+    --app-accent: #06b6d4;
+    --app-bg: #f4f6fb;
+    --app-radius: 1rem;
+}
+
+html, body { height: 100%; }
+
+body.app-body {
+    display: flex;
+    flex-direction: column;
+    background: var(--app-bg);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.app-navbar {
+    background: linear-gradient(90deg, var(--app-primary-dark), var(--app-primary) 60%, var(--app-accent));
+}
+.app-navbar .nav-link, .app-navbar .navbar-brand { white-space: nowrap; }
+.app-navbar .nav-link.active { font-weight: 600; border-bottom: 2px solid #fff; }
+
+.page-header h1 { font-weight: 700; letter-spacing: -.02em; }
+
+.card { border: 0; border-radius: var(--app-radius); box-shadow: 0 6px 24px rgba(30, 41, 59, .07); }
+.card-header { background: transparent; border-bottom: 1px solid rgba(0,0,0,.05); font-weight: 600; }
+
+.stat-card .stat-icon {
+    width: 3rem; height: 3rem; border-radius: .9rem;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem;
+    color: #fff; background: linear-gradient(135deg, var(--app-primary), var(--app-accent));
+}
+.stat-card .stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1; }
+
+.table thead th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; }
+.table > :not(caption) > * > * { padding: .85rem 1rem; }
+.table-hover tbody tr:hover { background: #eef2ff; }
+
+.avatar {
+    width: 2.25rem; height: 2.25rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .85rem; color: var(--app-primary-dark); background: #e0e7ff;
+}
+
+.role-badge { font-weight: 600; letter-spacing: .03em; }
+.role-SUPER_ADMIN { background: #f43f5e; color: #fff; }
+.role-ADMIN { background: #f59e0b; color: #1f2937; }
+.role-USER { background: #e2e8f0; color: #334155; }
+
+.btn-primary { background: var(--app-primary); border-color: var(--app-primary); }
+.btn-primary:hover { background: var(--app-primary-dark); border-color: var(--app-primary-dark); }
+
+.empty-state { padding: 3rem 1rem; color: #94a3b8; }
+.empty-state i { font-size: 2.5rem; }
+
+/* ===== Страницы входа / регистрации ===== */
+body.auth-body {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 20% 20%, #818cf8 0, transparent 40%),
+                radial-gradient(circle at 80% 80%, #22d3ee 0, transparent 40%),
+                linear-gradient(135deg, var(--app-primary-dark), #1e1b4b);
+}
+.auth-card { width: 100%; max-width: 440px; border-radius: 1.25rem; }
+.auth-logo {
+    width: 3.5rem; height: 3.5rem; border-radius: 1rem; font-size: 1.75rem; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, var(--app-primary), var(--app-accent));
+}
+.demo-accounts code { cursor: pointer; }
+
+.app-footer { border-top: 1px solid rgba(0,0,0,.05); }

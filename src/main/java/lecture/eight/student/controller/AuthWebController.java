@@ -1,62 +1,62 @@
 package lecture.eight.student.controller;
 
+import jakarta.validation.Valid;
+import lecture.eight.student.dto.RegisterForm;
 import lecture.eight.student.model.User;
 import lecture.eight.student.service.UserService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-/**
- * Веб-контроллер для обработки регистрации и входа пользователей.
- * <p>
- * Обеспечивает отображение форм регистрации и авторизации,
- * а также обработку данных, введённых пользователями через веб-интерфейс.
- * </p>
- */
+import java.util.Locale;
+
+/** Страницы входа и регистрации. */
 @Controller
 public class AuthWebController {
 
-    /** Сервис для выполнения операций с пользователями. */
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
 
-    /**
-     * Отображает форму регистрации нового пользователя.
-     *
-     * @param model объект {@link Model}, используемый для передачи данных в представление
-     * @return имя шаблона страницы регистрации
-     */
+    public AuthWebController(UserService userService) {
+        this.userService = userService;
+    }
+
+    /** Обрезаем пробелы по краям во всех строковых полях форм (пустая строка → null). */
+    @InitBinder
+    public void initBinder(WebDataBinder binder) {
+        binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
+    }
+
     @GetMapping("/register")
     public String showRegistrationForm(Model model) {
-        model.addAttribute("user", new User());
+        model.addAttribute("form", new RegisterForm());
         return "register";
     }
 
-    /**
-     * Обрабатывает отправку формы регистрации.
-     *
-     * @param user объект {@link User}, связанный с данными из формы
-     * @param model объект {@link Model} для передачи ошибок при неудачной регистрации
-     * @return перенаправление на страницу входа при успешной регистрации
-     *         или возврат на форму с сообщением об ошибке, если пользователь уже существует
-     */
     @PostMapping("/register")
-    public String registerUser(@ModelAttribute("user") User user, Model model) {
-        boolean success = userService.register(user);
-        if (success) {
-            return "redirect:/login";
-        } else {
+    public String registerUser(@Valid @ModelAttribute("form") RegisterForm form,
+                               BindingResult bindingResult,
+                               Model model,
+                               RedirectAttributes ra) {
+        if (!bindingResult.hasFieldErrors("password") && !bindingResult.hasFieldErrors("confirmPassword")
+                && !form.getPassword().equals(form.getConfirmPassword())) {
+            bindingResult.rejectValue("confirmPassword", "mismatch", "Пароли не совпадают");
+        }
+        if (bindingResult.hasErrors()) {
+            return "register";
+        }
+        User user = new User(form.getEmail().toLowerCase(Locale.ROOT), form.getPassword());
+        if (!userService.register(user)) {
             model.addAttribute("error", "Пользователь с таким адресом уже существует");
             return "register";
         }
+        ra.addFlashAttribute("successMessage", "Регистрация прошла успешно — войдите в систему");
+        return "redirect:/login";
     }
 
-    /**
-     * Отображает страницу входа пользователя.
-     *
-     * @return имя шаблона страницы входа (login)
-     */
     @GetMapping("/login")
     public String showLoginForm() {
         return "login";

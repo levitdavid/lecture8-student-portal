@@ -1,6 +1,9 @@
 package lecture.eight.student.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 /**
  * Сущность пользователя приложения.
@@ -24,10 +27,12 @@ public class User {
 
     /** Пароль пользователя, сохраняемый в зашифрованном (хешированном) виде. */
     @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY) // хеш пароля не попадает в ответы API
     private String password;
 
     /** Назначенная пользователю роль: USER, ADMIN или SUPER_ADMIN. */
     @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR) // хранится как VARCHAR (см. миграцию 001)
     @Column(nullable = false)
     private Role role = Role.USER;
 

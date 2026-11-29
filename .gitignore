@@ -31,3 +31,11 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Локальные файлы ###
+logs/
+*.log
+.DS_Store
+01_setup.command
+open_in_idea.command
+push_to_github.command

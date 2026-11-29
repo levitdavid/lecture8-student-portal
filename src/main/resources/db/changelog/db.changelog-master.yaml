@@ -1,0 +1,12 @@
+# Главный файл миграций Liquibase.
+# Новые изменения схемы добавляются отдельными файлами в changes/ — уже применённые файлы не редактируются.
+databaseChangeLog:
+  - include:
+      file: changes/001-create-users.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/002-create-students.yaml
+      relativeToChangelogFile: true
+  - include:
+      file: changes/003-students-search-index.yaml
+      relativeToChangelogFile: true

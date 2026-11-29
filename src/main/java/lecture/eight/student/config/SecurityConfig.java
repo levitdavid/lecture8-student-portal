@@ -1,66 +1,43 @@
 package lecture.eight.student.config;
 
-import lecture.eight.student.service.CustomUserDetailsService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 /**
- * Конфигурационный класс безопасности Spring Security.
- * <p>
- * Определяет:
+ * Конфигурация Spring Security.
  * <ul>
- *     <li>правила доступа к ресурсам приложения,</li>
- *     <li>настройку страниц входа и выхода,</li>
- *     <li>подключение JWT-фильтра для токенов авторизации,</li>
- *     <li>обработку ошибок доступа и аутентификации.</li>
+ *     <li>веб-интерфейс: вход через форму, сессия, CSRF-защита;</li>
+ *     <li>REST API ({@code /api/**}): JWT в заголовке {@code Authorization}, CSRF не нужен;</li>
+ *     <li>{@link EnableMethodSecurity} включает аннотации {@code @PreAuthorize} на контроллерах.</li>
  * </ul>
- * </p>
  */
 @Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfig {
 
-    /** Кастомная реализация {@link org.springframework.security.core.userdetails.UserDetailsService} для загрузки пользователей. */
-    @Autowired
-    private CustomUserDetailsService userDetailsService;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final CustomAuthenticationEntryPoint authEntryPoint;
+    private final CustomAccessDeniedHandler accessDeniedHandler;
 
-    /** JWT-фильтр для проверки токенов при каждом запросе. */
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+                          CustomAuthenticationEntryPoint authEntryPoint,
+                          CustomAccessDeniedHandler accessDeniedHandler) {
+        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.authEntryPoint = authEntryPoint;
+        this.accessDeniedHandler = accessDeniedHandler;
+    }
 
-    /** Компонент, обрабатывающий ошибки при отсутствии аутентификации. */
-    @Autowired
-    private CustomAuthenticationEntryPoint authEntryPoint;
-
-    /** Компонент, обрабатывающий ошибки при отказе в доступе (403 Forbidden). */
-    @Autowired
-    private CustomAccessDeniedHandler accessDeniedHandler;
-
-    /**
-     * Конфигурирует цепочку фильтров безопасности и правила авторизации.
-     * <p>
-     * Настройка включает:
-     * <ul>
-     *     <li>разрешённые маршруты для регистрации и входа;</li>
-     *     <li>ограничения доступа по ролям к REST-эндпоинтам;</li>
-     *     <li>обработку ошибок безопасности;</li>
-     *     <li>настройку форм логина и логаута;</li>
-     *     <li>подключение JWT-фильтра до стандартного фильтра аутентификации.</li>
-     * </ul>
-     * </p>
-     *
-     * @param http объект {@link HttpSecurity}, используемый для настройки безопасности
-     * @return настроенная цепочка {@link SecurityFilterChain}
-     * @throws Exception если произошла ошибка конфигурации
-     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -69,9 +46,18 @@ public class SecurityConfig {
                         .accessDeniedHandler(accessDeniedHandler)
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/register", "/api/auth/**", "/h2-console/**").permitAll()
-                        .requestMatchers("/api/students").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
+                        // Публичные страницы, статика, документация API
+                        .requestMatchers("/login", "/register", "/error", "/favicon.ico",
+                                "/css/**", "/js/**", "/api/auth/**", "/h2-console/**",
+                                "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        // REST API
+                        .requestMatchers(HttpMethod.GET, "/api/students").hasAnyRole("USER", "ADMIN", "SUPER_ADMIN")
                         .requestMatchers("/api/students/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
+                        .requestMatchers("/api/users/**").hasRole("SUPER_ADMIN")
+                        // Веб-интерфейс
+                        .requestMatchers("/users/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/students").authenticated()
+                        .requestMatchers("/students/**").hasAnyRole("ADMIN", "SUPER_ADMIN")
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -84,32 +70,22 @@ public class SecurityConfig {
                         .logoutSuccessUrl("/login?logout")
                         .permitAll()
                 )
-                .csrf(AbstractHttpConfigurer::disable)
+                // CSRF включён для форм; REST API и консоль H2 работают без него
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**", "/h2-console/**"))
+                // Консоль H2 открывается во фрейме того же сайта
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
 
-    /**
-     * Регистрирует кодировщик паролей, использующий алгоритм BCrypt.
-     *
-     * @return экземпляр {@link PasswordEncoder}
-     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /**
-     * Возвращает менеджер аутентификации, основанный на текущей конфигурации.
-     *
-     * @param config объект {@link AuthenticationConfiguration}, предоставляемый Spring Security
-     * @return экземпляр {@link AuthenticationManager}
-     * @throws Exception в случае ошибки инициализации
-     */
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration config)
-            throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
     }
 }
