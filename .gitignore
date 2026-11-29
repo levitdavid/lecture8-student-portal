@@ -39,3 +39,5 @@ logs/
 01_setup.command
 open_in_idea.command
 push_to_github.command
+reduce_tests.command
+update_github.command

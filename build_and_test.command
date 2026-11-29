@@ -14,7 +14,7 @@ if [ -f "$CSV" ]; then
     END { printf "  Инструкции: %6.2f%%  (%d из %d)\n", 100*ic/(im+ic), ic, im+ic;
           printf "  Строки:     %6.2f%%  (%d из %d)\n", 100*lc/(lm+lc), lc, lm+lc;
           if (bm+bc>0) printf "  Ветвления:  %6.2f%%  (%d из %d)\n", 100*bc/(bm+bc), bc, bm+bc }' "$CSV" | tee -a logs/build.log
-  echo "  Минимальный порог: 70%  ·  HTML-отчёт: target/site/jacoco/index.html" | tee -a logs/build.log
+  echo "  Минимальный порог: 72%  ·  HTML-отчёт: target/site/jacoco/index.html" | tee -a logs/build.log
   echo "==========================================================="
 fi
 echo "== EXIT $STATUS ==" | tee -a logs/build.log
