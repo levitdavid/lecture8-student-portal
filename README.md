@@ -1,7 +1,7 @@
 # lecture8 student portal
 
 Spring Boot приложение со списком студентов и пользователями (роли USER, ADMIN, SUPER_ADMIN).
-Основа взята из примера lecture8 курса Modern Programming Technologies.
+
 
 Что добавил:
 - новый интерфейс на Thymeleaf + Bootstrap
