@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import jakarta.servlet.http.*;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
 
@@ -46,7 +48,7 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
                        AccessDeniedException accessDeniedException)
             throws IOException {
         log.warn("Доступ запрещён: {} {} (пользователь: {})", request.getMethod(), request.getRequestURI(),
-                request.getUserPrincipal() != null ? request.getUserPrincipal().getName() : "аноним");
+                currentUser());
 
         if (request.getRequestURI().startsWith("/api/")) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
@@ -55,5 +57,10 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
         } else {
             response.sendRedirect("/access-denied");
         }
+    }
+
+    private static String currentUser() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        return auth != null && auth.isAuthenticated() ? auth.getName() : "аноним";
     }
 }
