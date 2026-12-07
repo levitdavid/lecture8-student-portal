@@ -1,5 +1,7 @@
 package lecture.eight.student.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +20,8 @@ import java.util.Map;
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurityException(RuntimeException ex) {
         throw ex;
@@ -25,6 +29,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
     public Object handleNotFound(Exception ex, HttpServletRequest request) {
+        log.warn("Не найдено: {} {}", request.getMethod(), request.getRequestURI());
         return build(request, HttpStatus.NOT_FOUND, "Страница не найдена: " + request.getRequestURI());
     }
 
@@ -35,12 +40,14 @@ public class GlobalExceptionHandler {
                 .sorted()
                 .reduce((a, b) -> a + "; " + b)
                 .orElse("Некорректные данные");
+        log.warn("Некорректные данные {} {}: {}", request.getMethod(), request.getRequestURI(), message);
         return build(request, HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(Exception.class)
     public Object handleException(Exception ex, HttpServletRequest request) {
         String message = ex.getMessage() != null ? ex.getMessage() : "Внутренняя ошибка сервера";
+        log.error("Ошибка при обработке {} {}", request.getMethod(), request.getRequestURI(), ex);
         return build(request, HttpStatus.INTERNAL_SERVER_ERROR, message);
     }
 

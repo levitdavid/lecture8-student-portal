@@ -1,5 +1,7 @@
 package lecture.eight.student.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import lecture.eight.student.model.Student;
 import lecture.eight.student.repository.StudentRepository;
 import org.springframework.stereotype.Service;
@@ -8,6 +10,8 @@ import java.util.List;
 
 @Service
 public class StudentServiceImpl implements StudentService {
+
+    private static final Logger log = LoggerFactory.getLogger(StudentServiceImpl.class);
 
     private final StudentRepository studentRepository;
 
@@ -33,7 +37,10 @@ public class StudentServiceImpl implements StudentService {
     public Student save(Student student) {
         if (student.getName() != null) student.setName(student.getName().trim());
         if (student.getSurname() != null) student.setSurname(student.getSurname().trim());
-        return studentRepository.save(student);
+        boolean isNew = student.getId() == 0;
+        Student saved = studentRepository.save(student);
+        log.info("{} студент id={}: {} {}", isNew ? "Добавлен" : "Изменён", saved.getId(), saved.getName(), saved.getSurname());
+        return saved;
     }
 
     @Override
@@ -44,5 +51,6 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public void deleteById(Long id) {
         studentRepository.deleteById(id);
+        log.info("Удалён студент id={}", id);
     }
 }

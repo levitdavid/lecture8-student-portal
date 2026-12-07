@@ -1,5 +1,7 @@
 package lecture.eight.student.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.annotation.PostConstruct;
 import lecture.eight.student.model.*;
 import lecture.eight.student.repository.*;
@@ -22,6 +24,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class AppInitializer {
+
+    private static final Logger log = LoggerFactory.getLogger(AppInitializer.class);
 
     /** Репозиторий пользователей. */
     @Autowired
@@ -66,7 +70,7 @@ public class AppInitializer {
             user.setPassword(passwordEncoder.encode(rawPassword));
             user.setRole(role);
             userRepository.save(user);
-            System.out.println("Создан пользователь " + role + ": " + email);
+            log.info("Создан пользователь {} с ролью {}", email, role);
         }
     }
 
@@ -104,7 +108,7 @@ public class AppInitializer {
             studentRepository.save(s4);
             studentRepository.save(s5);
 
-            System.out.println("Созданы тестовые записи студентов.");
+            log.info("Созданы тестовые записи студентов: {}", studentRepository.count());
         }
     }
 

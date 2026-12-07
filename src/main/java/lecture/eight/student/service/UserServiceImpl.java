@@ -1,5 +1,7 @@
 package lecture.eight.student.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
 import lecture.eight.student.repository.UserRepository;
@@ -23,6 +25,8 @@ import java.util.List;
  */
 @Service
 public class UserServiceImpl implements UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserServiceImpl.class);
 
     /** Репозиторий доступа к данным пользователей. */
     private final UserRepository userRepository;
@@ -61,6 +65,7 @@ public class UserServiceImpl implements UserService {
             return false;
         }
         if (userRepository.existsByEmail(user.getEmail())) {
+            log.warn("Регистрация отклонена: email {} уже занят", user.getEmail());
             return false;
         }
         // Новый пользователь всегда получает минимальную роль
@@ -70,6 +75,7 @@ public class UserServiceImpl implements UserService {
             user.setPassword(passwordEncoder.encode(user.getPassword()));
         }
         userRepository.save(user);
+        log.info("Зарегистрирован новый пользователь {}", user.getEmail());
         return true;
     }
 

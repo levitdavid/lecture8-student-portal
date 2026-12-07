@@ -1,5 +1,7 @@
 package lecture.eight.student.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lecture.eight.student.model.User;
@@ -26,6 +28,8 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class AuthRestController {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthRestController.class);
+
     /** Менеджер аутентификации Spring Security. */
     @Autowired
     private AuthenticationManager authManager;
@@ -50,8 +54,10 @@ public class AuthRestController {
                     new UsernamePasswordAuthenticationToken(request.getEmail(), request.getPassword()));
             UserDetails userDetails = (UserDetails) authentication.getPrincipal();
             String token = jwtUtil.generateToken(userDetails);
+            log.info("Вход через API: {}", userDetails.getUsername());
             return ResponseEntity.ok(token);
         } catch (AuthenticationException ex) {
+            log.warn("Неудачный вход через API: {}", request.getEmail());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Неверный email или пароль"));
         }
     }

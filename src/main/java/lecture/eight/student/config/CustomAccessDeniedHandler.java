@@ -1,5 +1,7 @@
 package lecture.eight.student.config;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import jakarta.servlet.http.*;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -21,6 +23,8 @@ import java.io.IOException;
 @Component
 public class CustomAccessDeniedHandler implements AccessDeniedHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(CustomAccessDeniedHandler.class);
+
     /**
      * Обрабатывает исключение {@link AccessDeniedException} при отсутствии прав доступа.
      * <p>
@@ -41,6 +45,8 @@ public class CustomAccessDeniedHandler implements AccessDeniedHandler {
                        HttpServletResponse response,
                        AccessDeniedException accessDeniedException)
             throws IOException {
+        log.warn("Доступ запрещён: {} {} (пользователь: {})", request.getMethod(), request.getRequestURI(),
+                request.getUserPrincipal() != null ? request.getUserPrincipal().getName() : "аноним");
 
         if (request.getRequestURI().startsWith("/api/")) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);

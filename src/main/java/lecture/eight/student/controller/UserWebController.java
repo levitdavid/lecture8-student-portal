@@ -1,5 +1,7 @@
 package lecture.eight.student.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
 import lecture.eight.student.repository.UserRepository;
@@ -22,6 +24,8 @@ import java.util.stream.Collectors;
 @RequestMapping("/users")
 @PreAuthorize("hasRole('SUPER_ADMIN')")
 public class UserWebController {
+
+    private static final Logger log = LoggerFactory.getLogger(UserWebController.class);
 
     private final UserRepository userRepository;
 
@@ -56,6 +60,7 @@ public class UserWebController {
             User user = optionalUser.get();
             user.setRole(role);
             userRepository.save(user);
+            log.info("Роль пользователя {} изменена на {}", user.getEmail(), role);
             ra.addFlashAttribute("successMessage", "Роль " + user.getEmail() + " изменена на " + role);
         }
         return "redirect:/users";
@@ -71,6 +76,7 @@ public class UserWebController {
             ra.addFlashAttribute("errorMessage", "Нельзя удалить SUPER_ADMIN или самого себя");
         } else {
             userRepository.deleteById(id);
+            log.info("Пользователь {} удалён администратором {}", optionalUser.get().getEmail(), authentication.getName());
             ra.addFlashAttribute("successMessage", "Пользователь " + optionalUser.get().getEmail() + " удалён");
         }
         return "redirect:/users";
