@@ -1,6 +1,8 @@
 package lecture.eight.student.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lecture.eight.student.model.Student;
 import lecture.eight.student.service.StudentService;
@@ -22,6 +24,8 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/students")
+@Tag(name = "Студенты", description = "Список студентов: читать могут все роли, изменять — ADMIN и SUPER_ADMIN")
+@SecurityRequirement(name = "bearerAuth")
 public class StudentRestController {
 
     /** Сервис для работы с объектами {@link Student}. */

@@ -1,6 +1,8 @@
 package lecture.eight.student.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import lecture.eight.student.model.Role;
 import lecture.eight.student.model.User;
@@ -22,6 +24,8 @@ import java.util.List;
  */
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "Пользователи", description = "Управление пользователями, только SUPER_ADMIN")
+@SecurityRequirement(name = "bearerAuth")
 @PreAuthorize("hasRole('SUPER_ADMIN')")
 public class UserRestController {
 

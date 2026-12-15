@@ -1,5 +1,6 @@
 package lecture.eight.student.model;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -16,18 +17,21 @@ import jakarta.validation.constraints.Size;
 public class Student {
 
     /** Уникальный идентификатор студента (первичный ключ). */
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY)
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id") // Явное указание имени столбца
     private long id;
 
     /** Имя студента. */
+    @Schema(example = "Иван")
     @NotBlank(message = "Введите имя")
     @Size(max = 100, message = "Имя не длиннее 100 символов")
     @Column(name = "name", nullable = false, length = 100)
     private String name;
 
     /** Фамилия студента. */
+    @Schema(example = "Петров")
     @NotBlank(message = "Введите фамилию")
     @Size(max = 100, message = "Фамилия не длиннее 100 символов")
     @Column(name = "surname", nullable = false, length = 100)
