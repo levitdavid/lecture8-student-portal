@@ -22,9 +22,9 @@ Spring Boot приложение со списком студентов и по�
 ## REST API
 
 ```bash
-TOKEN=$(curl -s -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
+TOKEN=$(curl -s -X POST localhost:8088/api/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"admin@example.com","password":"password"}')
-curl -H "Authorization: Bearer $TOKEN" localhost:8080/api/students
+curl -H "Authorization: Bearer $TOKEN" localhost:8088/api/students
 ```
 
 Тестовые пользователи (пароль `password`): superadmin@example.com, admin@example.com, user@example.com

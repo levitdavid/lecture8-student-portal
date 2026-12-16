@@ -72,8 +72,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * <h2>Запуск и доступ:</h2>
  * <ul>
  *   <li>Приложение запускается из класса <code>StudentApplication</code>.</li>
- *   <li>После старта доступно по адресу: <code>http://localhost:8080</code>.</li>
- *   <li>Интерфейс Swagger UI доступен по адресу: <code>http://localhost:8080/swagger-ui.html</code>.</li>
+ *   <li>После старта доступно по адресу: <code>http://localhost:8088</code>.</li>
+ *   <li>Интерфейс Swagger UI доступен по адресу: <code>http://localhost:8088/swagger-ui.html</code>.</li>
  * </ul>
  *
  * @author Автор
