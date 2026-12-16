@@ -233,7 +233,8 @@ class StudentWebControllerTest {
     @WithMockUser(username = "admin@example.com", roles = "ADMIN")
     void deleteViaGetIsNotAllowed() throws Exception {
         Student s = createStudent("Get", "Delete");
-        mvc.perform(get("/students/delete/{id}", s.getId()));
+        mvc.perform(get("/students/delete/{id}", s.getId()))
+                .andExpect(status().isMethodNotAllowed());
         assertThat(studentRepository.existsById(s.getId())).isTrue();
     }
 }

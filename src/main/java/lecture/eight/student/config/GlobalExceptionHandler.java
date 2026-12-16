@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -33,6 +34,13 @@ public class GlobalExceptionHandler {
     public Object handleNotFound(Exception ex, HttpServletRequest request) {
         log.warn("Не найдено: {} {}", request.getMethod(), request.getRequestURI());
         return build(request, HttpStatus.NOT_FOUND, "Страница не найдена: " + request.getRequestURI());
+    }
+
+    // запрос не тем методом (например, GET вместо POST) -> 405, а не 500
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public Object handleMethodNotAllowed(HttpRequestMethodNotSupportedException ex, HttpServletRequest request) {
+        log.warn("Неподдерживаемый метод: {} {}", request.getMethod(), request.getRequestURI());
+        return build(request, HttpStatus.METHOD_NOT_ALLOWED, "Метод " + request.getMethod() + " здесь не поддерживается");
     }
 
     // неправильные данные в запросе к API -> 400
