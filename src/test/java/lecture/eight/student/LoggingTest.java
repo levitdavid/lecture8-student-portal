@@ -16,6 +16,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
+// Проверяем, что нужные события попадают в лог
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+// Реализация StudentService через репозиторий
 @Service
 public class StudentServiceImpl implements StudentService {
 
@@ -26,6 +27,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public List<Student> search(String query) {
+        // пустой поиск — показываем всех
         if (query == null || query.isBlank()) {
             return findAll();
         }
@@ -35,6 +37,7 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student save(Student student) {
+        // убираем лишние пробелы в имени и фамилии
         if (student.getName() != null) student.setName(student.getName().trim());
         if (student.getSurname() != null) student.setSurname(student.getSurname().trim());
         boolean isNew = student.getId() == 0;

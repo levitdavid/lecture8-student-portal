@@ -4,6 +4,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+// Данные из формы регистрации. Поля role тут нет, чтобы роль нельзя было подставить
 public class RegisterForm {
 
     @NotBlank(message = "Введите email")

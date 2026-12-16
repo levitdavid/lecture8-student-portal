@@ -3,6 +3,7 @@ package lecture.eight.student;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
+// Приложение просто запускается без ошибок
 @SpringBootTest
 class StudentApplicationTests {
 

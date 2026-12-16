@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+// Проверяем загрузку пользователя из базы для Spring Security
 @SpringBootTest
 class CustomUserDetailsServiceTest {
 

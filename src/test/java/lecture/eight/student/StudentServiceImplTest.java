@@ -12,6 +12,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+// Тесты сервиса студентов без базы, репозиторий подменён моком
 class StudentServiceImplTest {
 
     private final StudentRepository repo = mock(StudentRepository.class);

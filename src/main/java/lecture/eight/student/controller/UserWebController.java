@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+// Страница управления пользователями, только для SUPER_ADMIN
 @Controller
 @RequestMapping("/users")
 @PreAuthorize("hasRole('SUPER_ADMIN')")
@@ -47,6 +48,7 @@ public class UserWebController {
         return "users";
     }
 
+    // смена роли; SUPER_ADMIN через сайт не назначается и не снимается
     @PostMapping("/update")
     public String updateRole(@RequestParam Long id,
                              @RequestParam Role role,
@@ -66,6 +68,7 @@ public class UserWebController {
         return "redirect:/users";
     }
 
+    // удаление пользователя; себя и SUPER_ADMIN удалить нельзя
     @PostMapping("/delete/{id}")
     public String deleteUser(@PathVariable Long id, Authentication authentication, RedirectAttributes ra) {
         Optional<User> optionalUser = userRepository.findById(id);

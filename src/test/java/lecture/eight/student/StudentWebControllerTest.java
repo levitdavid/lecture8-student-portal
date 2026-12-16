@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Тесты страницы студентов: права ролей, поиск, добавление, редактирование, удаление
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

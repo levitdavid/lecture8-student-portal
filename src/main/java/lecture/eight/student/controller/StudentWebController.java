@@ -9,6 +9,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+// Страница студентов: просмотр, поиск, добавление, редактирование и удаление
 @Controller
 @RequestMapping("/students")
 public class StudentWebController {
@@ -67,6 +68,7 @@ public class StudentWebController {
                               @RequestParam(name = "source", required = false) String source,
                               Model model,
                               RedirectAttributes ra) {
+        // если в форме ошибки — показываем ту же страницу с подсказками
         if (bindingResult.hasErrors()) {
             if ("form".equals(source)) {
                 return "student_form";
@@ -78,6 +80,7 @@ public class StudentWebController {
             }
             return "students";
         }
+        // id = 0 значит новый студент
         boolean isNew = student.getId() == 0;
         Student saved = studentService.save(student);
         ra.addFlashAttribute("successMessage", isNew
@@ -86,6 +89,7 @@ public class StudentWebController {
         return "redirect:/students";
     }
 
+    // удаляем только через POST, по обычной ссылке удалить нельзя
     @PostMapping("/delete/{id}")
     public String deleteStudent(@PathVariable long id, RedirectAttributes ra) {
         Student student = studentService.findById(id);

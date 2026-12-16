@@ -9,6 +9,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+// Проверяем, что Swagger работает и показывает только /api/**
 @SpringBootTest
 @AutoConfigureMockMvc
 class SwaggerTest {

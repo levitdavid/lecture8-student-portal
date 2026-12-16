@@ -9,6 +9,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+// Проверяем, что таблицы и индекс создал Liquibase
 @SpringBootTest
 class LiquibaseMigrationTest {
 

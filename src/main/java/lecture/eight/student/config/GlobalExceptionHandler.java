@@ -17,11 +17,13 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import java.time.LocalDateTime;
 import java.util.Map;
 
+// Общий обработчик ошибок: для API отдаёт JSON, для сайта — страницу error.html
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    // ошибки доступа отдаём Spring Security, чтобы был 403/401, а не 500
     @ExceptionHandler({AccessDeniedException.class, AuthenticationException.class})
     public void rethrowSecurityException(RuntimeException ex) {
         throw ex;
@@ -33,6 +35,7 @@ public class GlobalExceptionHandler {
         return build(request, HttpStatus.NOT_FOUND, "Страница не найдена: " + request.getRequestURI());
     }
 
+    // неправильные данные в запросе к API -> 400
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public Object handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()
@@ -51,6 +54,7 @@ public class GlobalExceptionHandler {
         return build(request, HttpStatus.INTERNAL_SERVER_ERROR, message);
     }
 
+    // для /api/ отвечаем JSON, для страниц показываем error.html
     private Object build(HttpServletRequest request, HttpStatus status, String message) {
         if (request.getRequestURI().startsWith("/api/")) {
             return ResponseEntity.status(status).body(Map.of("error", message));

@@ -14,6 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Locale;
 
+// Страницы входа и регистрации
 @Controller
 public class AuthWebController {
 
@@ -23,6 +24,7 @@ public class AuthWebController {
         this.userService = userService;
     }
 
+    // убираем пробелы по краям во всех полях формы
     @InitBinder
     public void initBinder(WebDataBinder binder) {
         binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
@@ -46,6 +48,7 @@ public class AuthWebController {
         if (bindingResult.hasErrors()) {
             return "register";
         }
+        // роль из формы не берём, в сервисе всегда ставится USER
         User user = new User(form.getEmail().toLowerCase(Locale.ROOT), form.getPassword());
         if (!userService.register(user)) {
             model.addAttribute("error", "Пользователь с таким адресом уже существует");

@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+// Настройки безопасности: кто куда может заходить, вход через форму, CSRF и JWT
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
